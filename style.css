@@ -2197,6 +2197,82 @@ body {
   transform: translateX(4px);
 }
 
+/* Projects Section Bottom CTA */
+.projects-cta-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 2rem;
+  margin-bottom: 1.5rem;
+  position: relative;
+  z-index: 5;
+}
+
+.btn-view-all-work {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  padding: 1.05rem 2.6rem;
+  border-radius: 9999px;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.btn-view-all-work::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transform: skewX(-22deg);
+  transition: left 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+
+.btn-view-all-work:hover::before {
+  left: 150%;
+}
+
+.btn-view-all-work:hover {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+  transform: translateY(-3px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75), 0 0 35px rgba(255, 255, 255, 0.4);
+}
+
+.btn-view-all-work .btn-arrow-icon {
+  display: inline-flex;
+  align-items: center;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.btn-view-all-work:hover .btn-arrow-icon {
+  transform: translateX(5px);
+}
+
+.btn-view-all-work:active {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 255, 255, 0.3);
+}
+
 /* ===================================================================
    06. WHAT PEOPLE SAY (TESTIMONIALS SECTION)
    =================================================================== */
@@ -2626,5 +2702,13 @@ body {
     flex-direction: column;
     align-items: flex-start;
     gap: 1.2rem;
+  }
+
+  .btn-view-all-work {
+    font-size: 0.82rem;
+    padding: 0.95rem 1.8rem;
+    letter-spacing: 1.5px;
+    width: 100%;
+    max-width: 320px;
   }
 }
