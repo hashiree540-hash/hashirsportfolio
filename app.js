@@ -612,6 +612,15 @@ function initApp() {
       }
     );
 
+    // Ensure all service card videos autoplay muted reliably
+    document.querySelectorAll('.service-card-ref video.service-card-bg-video').forEach((video) => {
+      video.muted = true;
+      video.playsInline = true;
+      video.setAttribute('playsinline', '');
+      video.setAttribute('webkit-playsinline', '');
+      video.play().catch(() => {});
+    });
+
     // Interactive 3D tilt on mousemove
     document.querySelectorAll('.service-card-ref').forEach((card) => {
       card.addEventListener('mousemove', (e) => {
