@@ -58,7 +58,7 @@ A personal portfolio website for **Muhammad Hashir**, crafted to faithfully repr
 
 9. **07. Contact Section**
    - **Instagram:** `@hashir.creates`
-   - **Email:** `hashir.ai.creates@gmail.com` (click-to-copy with toast feedback)
+   - **Email:** `hashiktp12@gmail.com` (click-to-copy with toast feedback)
    - **Phone / WhatsApp:** `+91 98471 23456` (click-to-copy & WhatsApp direct link)
    - **Location:** Kerala, India (Available Worldwide)
    - Interactive contact form with validation, loading feedback, and toast confirmation.
