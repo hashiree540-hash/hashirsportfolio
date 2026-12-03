@@ -401,7 +401,7 @@ function initApp() {
     if (fxBarLeft && fxBarRight && typography) {
       heroMasterTl.set([fxBarLeft, fxBarRight], { opacity: 1 }, 1.82);
       heroMasterTl.set('.hero-char-stroke', { opacity: 1 }, 1.82);
-      heroMasterTl.set('.hero-char-fill', { opacity: 1, filter: 'brightness(1.75)' }, 1.82);
+      heroMasterTl.set('.hero-char-fill', { opacity: 1, filter: 'none' }, 1.82);
 
       heroMasterTl.fromTo(typography,
         { clipPath: clipStartStr },
@@ -444,13 +444,13 @@ function initApp() {
     }
 
     heroMasterTl.to('.hero-char-stroke', {
-      opacity: 0.45,
+      opacity: 0.28,
       duration: 0.64,
       ease: 'power2.inOut'
     }, 2.60);
 
     heroMasterTl.to('.hero-char-fill', {
-      filter: 'brightness(1)',
+      opacity: 1,
       duration: 0.64,
       ease: 'power2.inOut'
     }, 2.60);

@@ -567,10 +567,8 @@ body {
 .hero-char-fill {
   position: relative;
   z-index: 2;
-  color: #272a31;
-  background: linear-gradient(180deg, #3d4250 0%, #1c1e24 85%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
   display: inline-block;
   opacity: 0;
   will-change: opacity, filter;
