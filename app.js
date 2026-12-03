@@ -560,23 +560,6 @@ function initApp() {
         });
       });
     });
-
-    // Milestone Bar entrance
-    gsap.fromTo('.about-milestone-bar',
-      { y: 35, opacity: 0, scale: 0.98 },
-      {
-        y: 0,
-        opacity: 1,
-        scale: 1,
-        duration: 0.9,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: '.about-milestone-bar',
-          start: 'top 88%',
-          toggleActions: 'play none none none'
-        }
-      }
-    );
   }
 
   // -----------------------------------------------------------------
