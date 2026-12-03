@@ -148,6 +148,7 @@ function initApp() {
   // -----------------------------------------------------------------
   let heroMasterTl = null;
   let lastHeroPlayTime = 0;
+  let isCreatorAnimating = false;
 
   function playHeroAnimation(force = false) {
     const now = Date.now();
@@ -159,13 +160,15 @@ function initApp() {
 
     // Respect reduced-motion accessibility preference (Requirement 10)
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      isCreatorAnimating = false;
       if (heroMasterTl) heroMasterTl.kill();
       gsap.set(['.hero-native-header', '.hero-person-wrap', '.hero-script-greeting', 
                 '.name-char', '.hero-intro-pill', '.hero-pill-sparkle', '.pill-char', 
                 '.bullet-item', '.hero-dock-btn', '.hero-dock-status'], {
         opacity: 1, x: 0, y: 0, scale: 1, filter: 'none'
       });
-      gsap.set('.hero-portfolio-typography', { clipPath: 'none' });
+      gsap.set('.hero-watermark-wrap', { x: 0, y: 0 });
+      gsap.set('.hero-portfolio-typography', { clipPath: 'none', x: 0, y: 0 });
       gsap.set(['.creator-fx-vortex', '.creator-fx-orb', '.creator-fx-bar'], { opacity: 0 });
       document.querySelectorAll('.hero-char').forEach(char => {
         const stroke = char.querySelector('.hero-char-stroke');
@@ -176,6 +179,9 @@ function initApp() {
       return;
     }
 
+    isCreatorAnimating = true;
+
+    const heroStage = document.querySelector('.hero-exact-stage');
     const heroChars = document.querySelectorAll('.hero-char');
     const typography = document.querySelector('.hero-portfolio-typography');
     const watermarkWrap = document.querySelector('.hero-watermark-wrap');
@@ -211,8 +217,12 @@ function initApp() {
     gsap.killTweensOf(['.hero-native-header', '.hero-person-wrap', '.hero-script-greeting',
       '.name-char', '.hero-intro-pill', '.hero-pill-sparkle', '.pill-char',
       '.bullet-item', '.hero-dock-btn', '.hero-dock-status', '.hero-char-stroke', '.hero-char-fill',
-      '.hero-portfolio-typography', '.creator-fx-vortex', '.creator-fx-spin',
+      '.hero-watermark-wrap', '.hero-portfolio-typography', '.creator-fx-vortex', '.creator-fx-spin',
       '.creator-fx-orb', '.creator-fx-bar']);
+
+    // Ensure resting layout coordinates before geometry measurement on initial load or replay
+    if (watermarkWrap) gsap.set(watermarkWrap, { x: 0, y: 0 });
+    if (typography) gsap.set(typography, { x: 0, y: 0, clipPath: 'none' });
 
     // Reset initial states cleanly
     if (heroNav) gsap.set(heroNav, { y: -20, opacity: 0 });
@@ -233,9 +243,11 @@ function initApp() {
       if (fill) gsap.set(fill, { opacity: 0, filter: 'none' });
     });
 
-    // Measure exact rendered CREATOR word geometry for pixel-accurate center split reveal
+    // Measure exact rendered CREATOR word geometry and offset into hero viewport center (50vw, 50vh)
     let centerX = 0;
     let centerY = 0;
+    let introShiftX = 0;
+    let introShiftY = 0;
     let wordWidth = 600;
     let wordHeight = 160;
     let typoWidth = 1000;
@@ -249,10 +261,22 @@ function initApp() {
       wordWidth = Math.max(80, lastRect.right - firstRect.left);
       wordHeight = Math.max(36, firstRect.height);
       const wordAbsCenterX = (firstRect.left + lastRect.right) * 0.5;
-      const wordAbsCenterY = firstRect.top + firstRect.height * 0.52;
+      const wordAbsCenterY = firstRect.top + firstRect.height * 0.505;
       centerX = wordAbsCenterX - wrapRect.left;
       centerY = wordAbsCenterY - wrapRect.top;
       typoCenterX = wordAbsCenterX - typoRect.left;
+
+      const stageRect = heroStage
+        ? heroStage.getBoundingClientRect()
+        : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+      const stageCenterX = stageRect.left + stageRect.width * 0.5;
+      const stageCenterY = stageRect.top + stageRect.height * 0.5;
+      introShiftX = stageCenterX - wordAbsCenterX;
+      introShiftY = stageCenterY - wordAbsCenterY;
+    }
+
+    if (watermarkWrap) {
+      gsap.set(watermarkWrap, { x: introShiftX, y: introShiftY });
     }
 
     const orbSize = Math.max(10, Math.round(wordHeight * 0.14));
@@ -408,28 +432,42 @@ function initApp() {
       heroMasterTl.set(typography, { clipPath: 'none' }, 2.46);
     }
 
-    // Phase 2E (2.48s -> 2.86s): Smooth settle into existing resting CREATOR stroke + metallic fill
+    // Phase 2E (2.60s -> 3.28s): Return CREATOR smoothly from screen center to its resting hero position
+    // while easing stroke + fill glow into the existing resting look
+    if (watermarkWrap) {
+      heroMasterTl.to(watermarkWrap, {
+        x: 0,
+        y: 0,
+        duration: 0.68,
+        ease: 'power3.inOut'
+      }, 2.60);
+    }
+
     heroMasterTl.to('.hero-char-stroke', {
       opacity: 0.45,
-      duration: 0.42,
-      ease: 'power2.out'
-    }, 2.48);
+      duration: 0.64,
+      ease: 'power2.inOut'
+    }, 2.60);
 
     heroMasterTl.to('.hero-char-fill', {
       filter: 'brightness(1)',
-      duration: 0.42,
-      ease: 'power2.out'
-    }, 2.48);
+      duration: 0.64,
+      ease: 'power2.inOut'
+    }, 2.60);
 
-    // 3. Person Portrait Entrance (starts at 2.9s, finishes at 4.3s)
+    heroMasterTl.call(() => {
+      isCreatorAnimating = false;
+    }, null, 3.28);
+
+    // 3. Person Portrait Entrance (starts as CREATOR nears resting position at 3.08s, finishes at 4.3s)
     if (heroCutout) {
       heroMasterTl.to(heroCutout, {
         y: 0,
         scale: 1,
         opacity: 1,
-        duration: 1.4,
+        duration: 1.22,
         ease: 'power2.out'
-      }, 2.9);
+      }, 3.08);
     }
 
     // 4. "Hello I'm" Entrance (starts at 4.3s)
@@ -526,6 +564,7 @@ function initApp() {
   function initHeroParallax() {
     if (window.innerWidth > 900) {
       window.addEventListener('mousemove', (e) => {
+        if (isCreatorAnimating) return;
         const normX = (e.clientX / window.innerWidth) - 0.5;
         const normY = (e.clientY / window.innerHeight) - 0.5;
 

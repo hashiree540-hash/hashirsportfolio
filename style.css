@@ -494,8 +494,7 @@ body {
 .hero-watermark-wrap {
   position: absolute;
   top: clamp(80px, 12vh, 130px);
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -505,6 +504,7 @@ body {
   pointer-events: none;
   z-index: 2;
   white-space: nowrap;
+  will-change: transform;
 }
 
 .hero-watermark-side {
