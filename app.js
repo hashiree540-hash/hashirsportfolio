@@ -794,7 +794,9 @@ function initApp() {
     if (modalVideo) {
       modalVideo.pause();
       modalVideo.currentTime = 0;
-      modalVideo.src = '';
+      modalVideo.removeAttribute('src');
+      modalVideo.removeAttribute('poster');
+      modalVideo.load();
     }
   };
 
@@ -805,8 +807,10 @@ function initApp() {
     const title = card.querySelector('.project-title')?.innerText || '';
     const cat = card.querySelector('.project-badge-cat')?.innerText || '';
     const desc = card.getAttribute('data-full-desc') || card.querySelector('.project-desc')?.innerText || '';
-    const img = card.querySelector('img.project-thumbnail')?.src || card.querySelector('.project-thumbnail')?.src || '';
-    const videoSrc = card.getAttribute('data-video');
+    const cardVideo = card.querySelector('video.project-video-thumb') || card.querySelector('video');
+    const img = card.querySelector('img.project-thumbnail')?.getAttribute('src') || card.querySelector('.project-thumbnail')?.getAttribute('src') || '';
+    const videoSrc = cardVideo?.getAttribute('src') || cardVideo?.currentSrc || card.getAttribute('data-video');
+    const posterSrc = cardVideo?.getAttribute('poster') || '';
     const prompt = card.getAttribute('data-prompt') || 'Crafted with multi-pass latent diffusion and temporal conditioning.';
     const tags = Array.from(card.querySelectorAll('.project-tag')).map((t) => t.innerText);
 
@@ -816,14 +820,28 @@ function initApp() {
     if (modalPrompt) modalPrompt.innerHTML = `<strong>AI Prompt / Architecture:</strong><br>${prompt}`;
 
     if (videoSrc && modalVideo) {
+      if (posterSrc) {
+        modalVideo.setAttribute('poster', posterSrc);
+      } else {
+        modalVideo.removeAttribute('poster');
+      }
+      modalVideo.setAttribute('playsinline', '');
+      modalVideo.setAttribute('webkit-playsinline', '');
       modalVideo.src = videoSrc;
       modalVideo.style.display = 'block';
       if (modalImage) modalImage.style.display = 'none';
-      modalVideo.play().catch(() => {});
+      modalVideo.muted = false;
+      modalVideo.load();
+      modalVideo.play().catch(() => {
+        // Fallback for strict mobile autoplay/Low Power Mode policies
+        modalVideo.muted = true;
+        modalVideo.play().catch(() => {});
+      });
     } else {
       if (modalVideo) {
         modalVideo.pause();
-        modalVideo.src = '';
+        modalVideo.removeAttribute('src');
+        modalVideo.load();
         modalVideo.style.display = 'none';
       }
       if (modalImage) {
