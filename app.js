@@ -790,6 +790,7 @@ function initApp() {
   const closeProjectModal = () => {
     if (modalBackdrop) modalBackdrop.classList.remove('open');
     document.body.style.overflow = '';
+    lenis.start();
     if (modalVideo) {
       modalVideo.pause();
       modalVideo.currentTime = 0;
@@ -797,42 +798,41 @@ function initApp() {
     }
   };
 
-  document.querySelectorAll('.open-project-modal').forEach((trigger) => {
-    trigger.addEventListener('click', (e) => {
-      e.preventDefault();
-      const card = trigger.closest('.project-card');
-      if (!card) return;
+  const openProjectModalFromTrigger = (trigger) => {
+    const card = trigger.closest('.project-card');
+    if (!card || !modalBackdrop) return;
 
-      const title = card.querySelector('.project-title')?.innerText || '';
-      const cat = card.querySelector('.project-badge-cat')?.innerText || '';
-      const desc = card.getAttribute('data-full-desc') || card.querySelector('.project-desc')?.innerText || '';
-      const img = card.querySelector('img.project-thumbnail')?.src || card.querySelector('.project-thumbnail')?.src || '';
-      const videoSrc = card.getAttribute('data-video');
-      const prompt = card.getAttribute('data-prompt') || 'Crafted with multi-pass latent diffusion and temporal conditioning.';
-      const tags = Array.from(card.querySelectorAll('.project-tag')).map((t) => t.innerText);
+    const title = card.querySelector('.project-title')?.innerText || '';
+    const cat = card.querySelector('.project-badge-cat')?.innerText || '';
+    const desc = card.getAttribute('data-full-desc') || card.querySelector('.project-desc')?.innerText || '';
+    const img = card.querySelector('img.project-thumbnail')?.src || card.querySelector('.project-thumbnail')?.src || '';
+    const videoSrc = card.getAttribute('data-video');
+    const prompt = card.getAttribute('data-prompt') || 'Crafted with multi-pass latent diffusion and temporal conditioning.';
+    const tags = Array.from(card.querySelectorAll('.project-tag')).map((t) => t.innerText);
 
-      modalTitle.innerText = title;
-      modalCategory.innerText = cat;
-      modalDescription.innerText = desc;
-      modalPrompt.innerHTML = `<strong>AI Prompt / Architecture:</strong><br>${prompt}`;
+    if (modalTitle) modalTitle.innerText = title;
+    if (modalCategory) modalCategory.innerText = cat;
+    if (modalDescription) modalDescription.innerText = desc;
+    if (modalPrompt) modalPrompt.innerHTML = `<strong>AI Prompt / Architecture:</strong><br>${prompt}`;
 
-      if (videoSrc && modalVideo) {
-        modalVideo.src = videoSrc;
-        modalVideo.style.display = 'block';
-        if (modalImage) modalImage.style.display = 'none';
-        modalVideo.play().catch(() => {});
-      } else {
-        if (modalVideo) {
-          modalVideo.pause();
-          modalVideo.src = '';
-          modalVideo.style.display = 'none';
-        }
-        if (modalImage) {
-          modalImage.src = img;
-          modalImage.style.display = 'block';
-        }
+    if (videoSrc && modalVideo) {
+      modalVideo.src = videoSrc;
+      modalVideo.style.display = 'block';
+      if (modalImage) modalImage.style.display = 'none';
+      modalVideo.play().catch(() => {});
+    } else {
+      if (modalVideo) {
+        modalVideo.pause();
+        modalVideo.src = '';
+        modalVideo.style.display = 'none';
       }
+      if (modalImage) {
+        modalImage.src = img;
+        modalImage.style.display = 'block';
+      }
+    }
 
+    if (modalStack) {
       modalStack.innerHTML = '';
       tags.forEach((tag) => {
         const span = document.createElement('span');
@@ -840,10 +840,21 @@ function initApp() {
         span.innerText = tag;
         modalStack.appendChild(span);
       });
+    }
 
-      modalBackdrop.classList.add('open');
-      document.body.style.overflow = 'hidden';
-    });
+    const modalDialog = modalBackdrop.querySelector('.modal-dialog');
+    if (modalDialog) modalDialog.scrollTop = 0;
+
+    modalBackdrop.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    lenis.stop();
+  };
+
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('.open-project-modal');
+    if (!trigger) return;
+    e.preventDefault();
+    openProjectModalFromTrigger(trigger);
   });
 
   if (modalCloseBtn) {
@@ -855,6 +866,7 @@ function initApp() {
       e.preventDefault();
       resumeModal.classList.add('open');
       document.body.style.overflow = 'hidden';
+      lenis.stop();
     });
   });
 
@@ -862,6 +874,7 @@ function initApp() {
     resumeCloseBtn.addEventListener('click', () => {
       resumeModal.classList.remove('open');
       document.body.style.overflow = '';
+      lenis.start();
     });
   }
 
@@ -876,6 +889,7 @@ function initApp() {
       if (e.target === resumeModal) {
         resumeModal.classList.remove('open');
         document.body.style.overflow = '';
+        lenis.start();
       }
     });
   }
@@ -886,6 +900,7 @@ function initApp() {
       if (resumeModal) {
         resumeModal.classList.remove('open');
         document.body.style.overflow = '';
+        lenis.start();
       }
     }
   });
