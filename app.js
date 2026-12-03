@@ -168,8 +168,10 @@ function initApp() {
       document.querySelectorAll('.hero-char').forEach(char => {
         const stroke = char.querySelector('.hero-char-stroke');
         const fill = char.querySelector('.hero-char-fill');
+        const slices = char.querySelectorAll('.hero-char-slice, .hero-char-glitch');
         if (stroke) gsap.set(stroke, { opacity: 0.45, scale: 1 });
         if (fill) gsap.set(fill, { opacity: 1, filter: 'none' });
+        if (slices.length) gsap.set(slices, { opacity: 0, x: 0, yPercent: 0, skewX: 0 });
       });
       return;
     }
@@ -202,7 +204,8 @@ function initApp() {
     }
     gsap.killTweensOf(['.hero-native-header', '.hero-person-wrap', '.hero-script-greeting',
       '.name-char', '.hero-intro-pill', '.hero-pill-sparkle', '.pill-char',
-      '.bullet-item', '.hero-dock-btn', '.hero-dock-status', '.hero-char-stroke', '.hero-char-fill']);
+      '.bullet-item', '.hero-dock-btn', '.hero-dock-status', '.hero-char-stroke', '.hero-char-fill',
+      '.hero-char-top', '.hero-char-bottom', '.hero-char-glitch']);
 
     // Reset initial states cleanly
     if (heroNav) gsap.set(heroNav, { y: -20, opacity: 0 });
@@ -216,11 +219,50 @@ function initApp() {
     if (heroBullets.length) gsap.set(heroBullets, { x: -22, opacity: 0, filter: 'blur(4px)' });
     if (heroDockBtns.length) gsap.set(heroDockBtns, { x: 35, opacity: 0 });
 
-    heroChars.forEach(char => {
+    const isMobileViewport = window.innerWidth <= 680;
+    heroChars.forEach((char, idx) => {
       const stroke = char.querySelector('.hero-char-stroke');
       const fill = char.querySelector('.hero-char-fill');
+      const topSlice = char.querySelector('.hero-char-top');
+      const bottomSlice = char.querySelector('.hero-char-bottom');
+      const glitchSlice = char.querySelector('.hero-char-glitch');
+      const xOffset = idx % 2 === 0 ? -10 : 10;
+
       if (stroke) gsap.set(stroke, { opacity: 0, scale: 0.98 });
       if (fill) gsap.set(fill, { opacity: 0, filter: 'none' });
+      if (topSlice) {
+        gsap.set(topSlice, {
+          opacity: 0,
+          yPercent: -108,
+          x: xOffset,
+          skewX: 8,
+          scaleY: 1.18,
+          color: '#ffffff',
+          clipPath: 'inset(0 0 50% 0)',
+          filter: isMobileViewport ? 'none' : 'blur(2px)'
+        });
+      }
+      if (bottomSlice) {
+        gsap.set(bottomSlice, {
+          opacity: 0,
+          yPercent: 108,
+          x: -xOffset,
+          skewX: -8,
+          scaleY: 1.18,
+          color: '#ffffff',
+          clipPath: 'inset(50% 0 0 0)',
+          filter: isMobileViewport ? 'none' : 'blur(2px)'
+        });
+      }
+      if (glitchSlice) {
+        gsap.set(glitchSlice, {
+          opacity: 0,
+          x: 0,
+          yPercent: 0,
+          skewX: 0,
+          clipPath: 'inset(38% 0 32% 0)'
+        });
+      }
     });
 
     // Master Timeline matching reference video sequence & speed
@@ -229,21 +271,122 @@ function initApp() {
     // 1. Top Navbar fade in softly (0.4s)
     if (heroNav) heroMasterTl.to(heroNav, { y: 0, opacity: 1, duration: 0.9, ease: 'power2.out' }, 0.4);
 
-    // 2. CREATOR Typography Left-to-Right Letter Tracing (0.0s - 2.7s in video)
-    // 7 letters: C R E A T O R. Stagger ~0.34s per letter for exact reference video pace
+    // 2. CREATOR Horizontal Split-Text Reveal + Glitch Distortion + Assembly (0.08s - 2.65s)
     heroChars.forEach((char, idx) => {
       const stroke = char.querySelector('.hero-char-stroke');
       const fill = char.querySelector('.hero-char-fill');
-      const letterSpacing = heroChars.length <= 7 ? 0.34 : 0.28;
-      const letterStartTime = 0.1 + (idx * letterSpacing);
+      const topSlice = char.querySelector('.hero-char-top');
+      const bottomSlice = char.querySelector('.hero-char-bottom');
+      const glitchSlice = char.querySelector('.hero-char-glitch');
+
+      const letterStart = 0.08 + (idx * 0.11);
+      const glitchStart = 1.12 + (idx * 0.075);
+      const settleStart = 2.02 + (idx * 0.045);
+      const isAccentSlice = idx === 1 || idx === 4 || idx === 6;
+
+      // Phase A: Staggered horizontal split halves slide in from opposite directions
+      if (topSlice) {
+        heroMasterTl.to(topSlice, {
+          opacity: 1,
+          yPercent: 0,
+          x: 0,
+          skewX: 0,
+          scaleY: 1,
+          filter: 'none',
+          duration: 0.56,
+          ease: 'power4.out'
+        }, letterStart);
+      }
+
+      if (bottomSlice) {
+        heroMasterTl.to(bottomSlice, {
+          opacity: 1,
+          yPercent: 0,
+          x: 0,
+          skewX: 0,
+          scaleY: 1,
+          filter: 'none',
+          duration: 0.56,
+          ease: 'power4.out'
+        }, letterStart + 0.04);
+      }
+
+      // Phase B: Reference video double-split kinetic shear & subtle maroon/merlot glitch pulse
+      if (topSlice) {
+        heroMasterTl.to(topSlice, {
+          yPercent: -24,
+          x: idx % 2 === 0 ? -5 : 5,
+          skewX: -5,
+          duration: 0.14,
+          ease: 'power2.out'
+        }, glitchStart)
+        .to(topSlice, {
+          yPercent: 0,
+          x: 0,
+          skewX: 0,
+          duration: 0.34,
+          ease: 'expo.out'
+        }, glitchStart + 0.16);
+      }
+
+      if (bottomSlice) {
+        heroMasterTl.to(bottomSlice, {
+          yPercent: 24,
+          x: idx % 2 === 0 ? 5 : -5,
+          skewX: 5,
+          color: isAccentSlice ? '#9f1239' : '#e2e8f0',
+          duration: 0.14,
+          ease: 'power2.out'
+        }, glitchStart)
+        .to(bottomSlice, {
+          yPercent: 0,
+          x: 0,
+          skewX: 0,
+          color: '#ffffff',
+          duration: 0.34,
+          ease: 'expo.out'
+        }, glitchStart + 0.16);
+      }
+
+      if (glitchSlice) {
+        heroMasterTl.to(glitchSlice, {
+          opacity: 0.85,
+          x: idx % 2 === 0 ? 7 : -7,
+          skewX: 7,
+          clipPath: 'inset(34% 0 28% 0)',
+          duration: 0.07,
+          ease: 'none'
+        }, glitchStart + 0.02)
+        .to(glitchSlice, {
+          opacity: 0.65,
+          x: idx % 2 === 0 ? -5 : 5,
+          skewX: -5,
+          clipPath: 'inset(56% 0 12% 0)',
+          duration: 0.08,
+          ease: 'none'
+        }, glitchStart + 0.09)
+        .to(glitchSlice, {
+          opacity: 0,
+          x: 0,
+          skewX: 0,
+          duration: 0.14,
+          ease: 'power2.out'
+        }, glitchStart + 0.18);
+      }
+
+      // Phase C: Smooth assembly into final metallic stroke + fill typography (zero seam)
+      if (topSlice && bottomSlice) {
+        heroMasterTl.set(topSlice, { clipPath: 'inset(0 0 0% 0)' }, settleStart);
+        heroMasterTl.set(bottomSlice, { opacity: 0 }, settleStart);
+      }
 
       if (stroke) {
         heroMasterTl.to(stroke, {
-          opacity: 1,
+          opacity: 0.45,
           scale: 1,
-          duration: 0.38,
+          duration: 0.45,
           ease: 'power2.out'
-        }, letterStartTime);
+        }, settleStart);
       }
 
       if (fill) {
@@ -251,15 +394,15 @@ function initApp() {
           opacity: 1,
           duration: 0.45,
           ease: 'power2.out'
-        }, letterStartTime + 0.12);
+        }, settleStart);
       }
 
-      if (stroke) {
-        heroMasterTl.to(stroke, {
-          opacity: 0.45,
-          duration: 0.45,
-          ease: 'power2.inOut'
-        }, letterStartTime + 0.42);
+      if (topSlice) {
+        heroMasterTl.to(topSlice, {
+          opacity: 0,
+          duration: 0.42,
+          ease: 'power2.out'
+        }, settleStart + 0.08);
       }
     });
 

@@ -543,9 +543,18 @@ body {
   font-weight: 1000;
   text-transform: uppercase;
   line-height: 0.86;
+  padding: 0.04em 0.02em;
+  margin: -0.04em -0.02em;
+  overflow: hidden;
   transform: scaleY(1.12);
   transform-origin: center;
   will-change: transform, opacity;
+}
+
+.hero-char-base {
+  position: relative;
+  display: inline-block;
+  z-index: 1;
 }
 
 .hero-char-stroke {
@@ -573,6 +582,40 @@ body {
   display: inline-block;
   opacity: 0;
   will-change: opacity, filter;
+}
+
+.hero-char-slice {
+  position: absolute;
+  top: 0.04em;
+  left: 0.02em;
+  pointer-events: none;
+  z-index: 3;
+  color: #ffffff;
+  text-shadow: 0 0 22px rgba(255, 255, 255, 0.28);
+  opacity: 0;
+  will-change: transform, opacity, filter, color;
+}
+
+.hero-char-top {
+  clip-path: inset(0 0 50% 0);
+}
+
+.hero-char-bottom {
+  clip-path: inset(50% 0 0 0);
+}
+
+.hero-char-glitch {
+  position: absolute;
+  top: 0.04em;
+  left: 0.02em;
+  pointer-events: none;
+  z-index: 4;
+  color: #9f1239;
+  text-shadow: -2px 0 rgba(255, 255, 255, 0.72), 2px 0 rgba(127, 29, 29, 0.9);
+  mix-blend-mode: screen;
+  opacity: 0;
+  clip-path: inset(38% 0 32% 0);
+  will-change: transform, opacity, clip-path;
 }
 
 /* --- HERO LEFT INTRODUCTION BLOCK (Video Reference Style) --- */
